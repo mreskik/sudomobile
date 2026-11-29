@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -26,13 +27,34 @@ func generateOTPCode() (string, error) {
 	return fmt.Sprintf("%04d", n.Int64()), nil
 }
 
-// generateSessionToken: 32 byte random, di-hex-in -- token session, disimpen mobile_member_session.token.
+// defaultTenantCode: kode tenant sementara (2026-11-29, tahap awal rencana multi-tenant per schema
+// db_<kode>) -- env TENANT_CODE kalau diisi, kalau kosong "sudo". Harus SAMA dengan sudocore2/sudobarber/
+// sudobridge. Nanti diganti kode tenant dari db_code di header X-App-Setting.
+const defaultTenantCode = "sudo"
+
+// tenantCodePattern: huruf kecil + angka, mulai huruf, TEPAT 4 karakter, tanpa "-" (pemisah kode dan acak).
+var tenantCodePattern = regexp.MustCompile(`^[a-z][a-z0-9]{3}$`)
+
+func tenantCode() string {
+	if c := strings.ToLower(strings.TrimSpace(os.Getenv("TENANT_CODE"))); c != "" {
+		return c
+	}
+	return defaultTenantCode
+}
+
+// generateSessionToken: "<kode tenant>-<64 hex acak>" (32 byte random di-hex-in diawali kode tenant,
+// 2026-11-29) -- token session, disimpen mobile_member_session.token (varchar 255). Token lama 64
+// karakter tanpa awalan tetap valid (dicocokkan apa adanya).
 func generateSessionToken() (string, error) {
+	code := tenantCode()
+	if !tenantCodePattern.MatchString(code) {
+		return "", fmt.Errorf("kode tenant %q tidak valid (huruf kecil/angka, mulai huruf, TEPAT 4 karakter, tanpa '-')", code)
+	}
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}
-	return hex.EncodeToString(b), nil
+	return code + "-" + hex.EncodeToString(b), nil
 }
 
 // generateMemberCode: prefix "MOB" + sequence 4 digit (MOB0001, MOB0002, ...) -- KHUSUS buat
