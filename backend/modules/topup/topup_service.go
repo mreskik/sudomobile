@@ -25,7 +25,7 @@ func generateTopupReference(branchCode string) string {
 
 // resolvePaymentGatewayCode: payment_method_id -> payment_gateway_code, RESOLVE SERVER-SIDE
 // (master_payment_method) -- gak pernah dipercaya dari client langsung, sama pola
-// APIANDORDER.resolvePaymentGatewayCode() (Kiosk/POS, diperbaiki bareng 2026-09-22). Balikin
+// sudobridge.resolvePaymentGatewayCode() (Kiosk/POS, diperbaiki bareng 2026-09-22). Balikin
 // (_, "pesan", nil) buat kondisi bisnis (gak ketemu/gak didukung), (_, "", err) buat error DB.
 //
 // Barrier WALLET_PAYMENT (2026-10-02): payment_method_id yang resolve ke
@@ -54,10 +54,10 @@ func resolvePaymentGatewayCode(ctx context.Context, db *bun.DB, paymentMethodID 
 }
 
 // CreateTopup: bikin percobaan top-up baru -- SELALU lewat payment gateway (gak ada jalur tunai
-// kayak Kiosk/POS APIANDORDER, customer app gak pernah pegang uang fisik). Insert
-// member_topup_online 'pending' dulu, baru minta QR ke service `payment`. member_balance_ledger
+// kayak Kiosk/POS sudobridge, customer app gak pernah pegang uang fisik). Insert
+// member_topup_online 'pending' dulu, baru minta QR ke service `sudopayment`. member_balance_ledger
 // BELUM disentuh sampai settlement confirmed (lihat CheckStatus()) -- sama pola persis
-// order.Create()/APIANDORDER createGatewayTopup().
+// order.Create()/sudobridge createGatewayTopup().
 //
 // payment_gateway_code (2026-09-22) di-resolve SERVER-SIDE di sini dari req.PaymentMethodID --
 // BUKAN dipercaya dari client. payment_method_id yang disimpan ke kolom
@@ -123,7 +123,7 @@ func CreateTopup(ctx context.Context, db *bun.DB, memberID int64, req createTopu
 	gatewayResp, err := requestQrisPayment(referenceNumber, paymentGatewayCode, amountInt, req.BranchID)
 	if err != nil {
 		// gagal minta QR -- attempt ini gak jadi kepakai, jangan nyangkut 'pending' palsu (sama
-		// pola createGatewayTopup() APIANDORDER).
+		// pola createGatewayTopup() sudobridge).
 		_, _ = db.NewUpdate().Model((*MemberTopupOnlineModel)(nil)).
 			Set("status = ?", "failed").
 			Where("reference_number = ?", referenceNumber).Exec(ctx)
@@ -188,7 +188,7 @@ func CheckTopupStatus(ctx context.Context, db *bun.DB, memberID int64, reference
 	status := gatewayResp.Status
 
 	// FALLBACK: expired_at lokal udah lewat tapi gateway masih bilang 'pending' -- mirror pola
-	// APIANDORDER CheckStatus() (webhook mungkin gak akan pernah nyampe).
+	// sudobridge CheckStatus() (webhook mungkin gak akan pernah nyampe).
 	if status == "pending" && topupRow.ExpiredAt != nil && time.Now().After(*topupRow.ExpiredAt) {
 		_ = cancelPaymentGateway(referenceNumber)
 		status = "expired"
@@ -216,7 +216,7 @@ func CheckTopupStatus(ctx context.Context, db *bun.DB, memberID int64, reference
 // confirmTopupPaid: tandain member_topup_online 'paid' + insert member_balance_ledger, 1
 // transaksi. Guard status = 'pending' di WHERE update jaga-jaga race (2 request check-status
 // bersamaan) -- kalau RowsAffected() = 0, berarti udah kepake proses lain duluan, ambil saldo
-// terkini aja tanpa insert ledger baru. Sama persis pola confirmTopupPaid() APIANDORDER.
+// terkini aja tanpa insert ledger baru. Sama persis pola confirmTopupPaid() sudobridge.
 func confirmTopupPaid(ctx context.Context, db *bun.DB, topupRow *MemberTopupOnlineModel) (string, error) {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
@@ -260,7 +260,7 @@ func confirmTopupPaid(ctx context.Context, db *bun.DB, topupRow *MemberTopupOnli
 // lockMemberAndInsertLedger: lock baris master_member (serialize operasi saldo per-member, nyegah
 // race antar 2 transaksi barengan buat member yang sama), insert baris baru dengan
 // balance_after = lama + balance_in (dihitung di SQL, bukan Go float, biar presisi NUMERIC-nya
-// gak keganggu). Sama persis pola lockMemberAndInsertLedger() APIANDORDER, source = 'mobile'.
+// gak keganggu). Sama persis pola lockMemberAndInsertLedger() sudobridge, source = 'mobile'.
 func lockMemberAndInsertLedger(ctx context.Context, tx bun.Tx, memberID int64, branchID *int64, referenceNumber, balanceIn string) (string, error) {
 	var dummy int64
 	if err := tx.NewRaw(`SELECT id FROM master_member WHERE id = ? FOR UPDATE`, memberID).Scan(ctx, &dummy); err != nil {

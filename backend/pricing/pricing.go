@@ -272,13 +272,13 @@ type NotesMenuRow struct {
 }
 
 // FetchNotesMenu: TAHAP notes_menu (2026-09-25, port dari POS MenuServices::GetAllNotesMenuForMatching()
-// -- lihat POS/posv1-laravel/DOKUMENTASI API/KIOSK/KIOSK BRANCH VISIT PURPOSE DETAIL.md "Update
+// -- lihat sudopos/posv1-laravel/DOKUMENTASI API/KIOSK/KIOSK BRANCH VISIT PURPOSE DETAIL.md "Update
 // 2026-09-24"). Ditarik SEKALI per request (bukan per item) -- dicocokkan in-memory ke tiap item
 // lewat ResolveNotesMenu() di bawah, biar gak N+1 query pas loop pohon menu.
 //
 // BEDA DARI VERSI POS: master_notes_menu itu BRANCH-SCOPED (flag_all_branch + JOIN
 // master_notes_menu_branches), sementara mr_notes_menu di POS TIDAK -- karena POS sync-nya udah
-// pre-filter per branch di server (APIANDORDER), 1 install POS = 1 branch, filter branch gak
+// pre-filter per branch di server (sudobridge), 1 install POS = 1 branch, filter branch gak
 // perlu diulang lagi di query lokal. sudomobile baca LANGSUNG ke ERP dan ngelayanin BANYAK
 // branch dalam 1 proses, jadi filter branch WAJIB ada di sini -- kalau di-skip, notes menu
 // branch lain bakal ikut bocor ke response branch yang salah. flag_active = true juga difilter
@@ -337,7 +337,7 @@ func ResolveNotesMenu(rows []NotesMenuRow, categoryID int64, subCategoryID *int6
 // benar), bukan sebelum. NetPrice (json "net_price") = SEBELUM diskon (field BARU, dulu
 // namanya DPP/"dpp"), DPP (json "dpp") = SETELAH diskon (field ini TETAP namanya DPP di
 // struct Go, tapi NILAI/perannya sekarang yang dulu dipegang NetDPP). App mobile WAJIB
-// update ke nama field baru -- lihat DOKUMENTASI API/MOBILE/ORDER/CALCULATE.md.
+// update ke nama field baru -- lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/CALCULATE.md.
 type LineCalculation struct {
 	NetPrice            string `json:"net_price"`
 	DPP                 string `json:"dpp"`

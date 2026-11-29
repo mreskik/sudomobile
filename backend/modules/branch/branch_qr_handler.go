@@ -68,7 +68,7 @@ func NewQRHandler(db *bun.DB) QRHandler {
 // Filter & logic PERSIS SAMA (flag_online_service_mobile_customer + status aktif, jam operasional
 // hari ini, heartbeat) -- ditulis ulang (bukan diekstrak) karena kolom company_id di WHERE clause
 // & Code di SELECT bikin query-nya beda dari punya member app, sama pertimbangan kayak struct di
-// atas. Lihat DOKUMENTASI API/QR ORDER/ORDER/GET BRANCH LIST.md.
+// atas. Lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/MENU/GET BRANCH LIST.md.
 func (h *qrHandler) GetList(c fiber.Ctx) error {
 	res := helpers.NewResponse()
 	ctx := c.Context()

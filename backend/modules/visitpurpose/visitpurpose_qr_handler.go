@@ -71,7 +71,7 @@ func NewQRHandler(db *bun.DB) QRHandler {
 // resolveVisitPurposeDetail() -- fungsi inti yang SAMA PERSIS (query menu/package/tax, tree
 // builder) -- cuma beda cara nunjuk branch+visit_purpose (4 kode di query, bukan path) dan
 // bentuk pembungkus response (nambah blok company/branch/visit_purpose hasil resolve, biar FE
-// yang cuma megang kode dari QR langsung dapet id+nama). Lihat DOKUMENTASI API/QR ORDER/GET
+// yang cuma megang kode dari QR langsung dapet id+nama). Lihat documentation/sudomobile/DOKUMENTASI API/QR ORDER/GET
 // VISIT PURPOSE DETAIL.md.
 func (h *qrHandler) GetDetail(c fiber.Ctx) error {
 	res := helpers.NewResponse()

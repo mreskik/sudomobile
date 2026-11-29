@@ -182,7 +182,7 @@ type visitPurposeDetail struct {
 //     ini (endpoint ini murni nampilin menu+harga dasar, bukan hitung total order). ⚠️
 //     2026-11-19 (GAP DITUTUP di endpoint lain): rate yang sama ini SEKARANG beneran dipakai
 //     ngitung harga di order/calculate & order/create (pricing.CalculateLine(), lihat
-//     DOKUMENTASI API/MOBILE/ORDER/CALCULATE.md) -- endpoint GetDetail ini TETAP cuma preview
+//     documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/CALCULATE.md) -- endpoint GetDetail ini TETAP cuma preview
 //     menu, gak berubah perilakunya, cuma catatan "belum diaplikasikan" ini sekarang spesifik
 //     ke endpoint ini doang, bukan ke seluruh ekosistem lagi.
 func (h *handler) GetDetail(c fiber.Ctx) error {

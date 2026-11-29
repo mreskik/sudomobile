@@ -122,7 +122,7 @@ type orderDetailResult struct {
 // masih `pending` -- vendor_qr_string/url CUMA dibalikin sekali di response create-order, gak
 // pernah disimpen lokal (cuma expired_at yang kesimpen di mb_order_payment_request). Kalau
 // customer nutup app sebelum sempat scan, QR-nya "ilang" dari sisi sudomobile -- tapi service
-// `payment` SENDIRI tetap nyimpen vendor_qr_string/url di tabel payment_gateway-nya, jadi
+// `sudopayment` SENDIRI tetap nyimpen vendor_qr_string/url di tabel payment_gateway-nya, jadi
 // tinggal di-live-fetch ulang lewat SyncPaymentStatus() (fungsi SAMA yang dipakai
 // CheckPaymentStatus()) -- BUKAN minta QR baru (retry), cuma nampilin ulang yang lama.
 func (h *handler) GetDetail(c fiber.Ctx) error {

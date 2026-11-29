@@ -71,7 +71,7 @@ func NewQRHandler(db *bun.DB) QRHandler {
 // -- versi QR Order dari Create() (member app, order_create_handler.go) di atas. REUSE LANGSUNG
 // calculateOrder()/generateOrderNumber()/requestPaymentForOrder()/insertOrderItems() -- fungsi
 // yang SAMA PERSIS, cuma header mb_order & identitas request yang beda (tamu vs member, 4 kode
-// vs token+X-App-Setting). Lihat DOKUMENTASI API/QR ORDER/CREATE ORDER.md & KETENTUAN QR
+// vs token+X-App-Setting). Lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/CREATE ORDER.md & KETENTUAN QR
 // ORDER.md buat urutan validasi & alasan tiap keputusan.
 //
 // Promo publik dibuka (2026-09-30, REVISI dari keputusan 2026-09-17) -- use_promo_ids
@@ -210,12 +210,12 @@ func insertQROrder(
 				order_number, branch_id, member_id, visit_purpose_id, order_type, pax, status,
 				order_fee, total_service_charge, delivery_cost,
 				sub_total, total_discount, total_tax, grand_total, rounding_amount, total_billing,
-				flag_inclusive_tax, customer_phone_number, company_id, order_source, order_name
-			) VALUES (?, ?, NULL, ?, ?, NULL, 'pending', ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'qr', ?)
+				flag_inclusive_tax, customer_phone_number, order_source, order_name
+			) VALUES (?, ?, NULL, ?, ?, NULL, 'pending', ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, 'qr', ?)
 		`, orderNumber, branchID, visitPurposeID, orderType,
 			result.OrderFee, result.TotalServiceCharge,
 			result.SubTotal, result.TotalDiscount, result.TotalTax, result.GrandTotal, result.RoundingAmount, result.TotalBilling,
-			result.FlagInclusiveTax, customerPhone, companyID, orderName,
+			result.FlagInclusiveTax, customerPhone, orderName,
 		).Exec(ctx)
 		if err != nil {
 			return err

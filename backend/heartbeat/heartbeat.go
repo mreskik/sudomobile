@@ -1,4 +1,4 @@
-// Package heartbeat: baca branch_heartbeat (diisi APIANDORDER, dari POST /pos/heartbeat/:branch_id
+// Package heartbeat: baca branch_heartbeat (diisi sudobridge, dari POST /pos/heartbeat/:branch_id
 // yang dikirim command `heartbeat:send` POS tiap N detik (INTERVAL_SECONDS, sekarang 5 detik --
 // lihat SendHeartbeat.php) -- KALAU dayshift branch itu lagi kebuka, lihat SEND HEARTBEAT.md di
 // posv1-laravel. Dipakai buat 2 hal di sudomobile

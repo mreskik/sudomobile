@@ -80,7 +80,7 @@ type bannerResponse struct {
 // scopeFilter: klausa WHERE + JOIN yang sama dipakai di semua query modul ini -- campaign aktif
 // (is_active) DAN cocok scope brand (flag_all_brand=true ATAU ada baris di
 // master_image_mb_cust_brands buat brand_id ini). Sama filosofi kayak master_image
-// (branch-scoped) di sudocore2/APIANDORDER, cuma brand_id gantiin branch_id.
+// (branch-scoped) di sudocore2/sudobridge, cuma brand_id gantiin branch_id.
 const scopeJoin = `LEFT JOIN master_image_mb_cust_brands mimcbr
 		ON mimcbr.master_image_mb_cust_id = mimc.id AND mimcbr.brand_id = ?`
 const scopeWhere = `mimc.is_active = true AND (mimc.flag_all_brand = true OR mimcbr.id IS NOT NULL)`

@@ -1,7 +1,7 @@
 package helpers
 
 // Response: format {code, message, data} yang sama dipakai di seluruh ekosistem ini
-// (sudocore2/APIANDORDER) -- code 0 = sukses, selain itu = error.
+// (sudocore2/sudobridge) -- code 0 = sukses, selain itu = error.
 type Response struct {
 	Code    *int   `json:"code"`
 	Message string `json:"message"`

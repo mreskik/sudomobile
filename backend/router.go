@@ -20,7 +20,7 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/static"
 )
 
-// RegisterRoutes: semua endpoint customer mobile app nempel di sini. Beda dari APIANDORDER
+// RegisterRoutes: semua endpoint customer mobile app nempel di sini. Beda dari sudobridge
 // (/pos/*, BranchTokenAuth per-device), semua route di sini scoped ke 1 customer
 // (master_member), auth-nya middleware.Auth (session token hasil Register/LoginOTP/LoginPin).
 func RegisterRoutes(app *fiber.App) {
@@ -50,7 +50,7 @@ func RegisterRoutes(app *fiber.App) {
 	authRouter.Post("/check_number", authHandler.CheckNumber)
 	authRouter.Post("/request_otp", authHandler.RequestOTP)
 	authRouter.Post("/register", authHandler.Register)
-	// BARU (2026-09-23) -- versi Register TANPA OTP, lihat DOKUMENTASI API/MOBILE/AUTH/REGISTER
+	// BARU (2026-09-23) -- versi Register TANPA OTP, lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/AUTH/REGISTER
 	// NO OTP.md. Publik, TANPA guard tambahan (Turnstile/captcha direncanain, belum dipasang).
 	authRouter.Post("/register-no-otp", authHandler.RegisterNoOTP)
 	authRouter.Post("/login_otp", authHandler.LoginOTP)
@@ -94,7 +94,7 @@ func RegisterRoutes(app *fiber.App) {
 	// 2026-08-25 konfirmasi eksplisit), 30 hari terakhir, cuma order status='paid'. 3 endpoint
 	// beda scope -- makin sempit scope-nya, makin lengkap datanya (harga cuma ada di scope
 	// branch+visit_purpose, karena menu_template_id baru deterministik di situ). Lihat
-	// DOKUMENTASI API/MOBILE/MENU/GET BEST SELLER.md.
+	// documentation/sudomobile/DOKUMENTASI API/MOBILE/MENU/GET BEST SELLER.md.
 	bestSellerHandler := bestseller.NewHandler(config.DB)
 	root.Get("/menu/best-seller", bestSellerHandler.GetGlobal)
 	root.Get("/branch/:branch_id/best-seller", bestSellerHandler.GetByBranch)
@@ -102,7 +102,7 @@ func RegisterRoutes(app *fiber.App) {
 
 	// PROTECTED -- daftar promo yang eligible buat 1 branch+visit_purpose+member yang login
 	// (filter member_type butuh identitas member). Nested di bawah visit-purpose, sama alasan
-	// scoping kayak payment-method. Lihat DOKUMENTASI API/MOBILE/ORDER/KETENTUAN PROMO.md.
+	// scoping kayak payment-method. Lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/KETENTUAN PROMO.md.
 	promoHandler := promo.NewHandler(config.DB)
 	promoRouter := root.Group("/branch/:branch_id/visit-purpose/:visit_purpose_id/promo", middleware.Auth(config.DB))
 	promoRouter.Get("", promoHandler.GetList)
@@ -136,11 +136,11 @@ func RegisterRoutes(app *fiber.App) {
 	orderPublicRouter := root.Group("/order", middleware.OptionalAuth(config.DB))
 	orderPublicRouter.Post("/calculate", orderHandler.Calculate)
 	// PUBLIK -- save order beneran (insert mb_order*) + trigger payment gateway (service
-	// `payment`, dev/payment/) dalam 1 call. Lihat DOKUMENTASI API/MOBILE/ORDER/CREATE ORDER.md.
+	// `sudopayment`, dev/sudopayment/) dalam 1 call. Lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/CREATE ORDER.md.
 	orderPublicRouter.Post("/create-order", orderHandler.Create)
-	// PUBLIK -- polling status pembayaran (live-check ke service `payment`), finalisasi
+	// PUBLIK -- polling status pembayaran (live-check ke service `sudopayment`), finalisasi
 	// mb_order_payment pas settlement, sinkronin mb_order.status pas expired. Lihat
-	// DOKUMENTASI API/MOBILE/ORDER/PAYMENT STATUS.md.
+	// documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/PAYMENT STATUS.md.
 	orderPublicRouter.Get("/:order_number/payment-status", orderHandler.CheckPaymentStatus)
 	// PUBLIK -- batalin order SEBELUM bayar (race-guard aware, lihat DOKUMENTASI
 	// API/MOBILE/ORDER/CANCEL ORDER.md).
@@ -150,7 +150,7 @@ func RegisterRoutes(app *fiber.App) {
 	// TETAP wajib Authorization. Grup TERPISAH dari orderPublicRouter di atas (bukan sub-route
 	// grup yang sama) -- middleware.Auth scoped ke grup Go ini doang, gak bocor ke prefix /order
 	// lain (beda dari middleware.AppSetting yang dipasang di app.Group("/api") level root app).
-	// Lihat DOKUMENTASI API/MOBILE/ORDER/ORDER HISTORY.md.
+	// Lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/ORDER HISTORY.md.
 	//
 	// BUG FIX (2026-09-23): route ini WAJIB didaftarkan SEBELUM "/:order_number" (GetDetail) di
 	// bawah -- keduanya sama-sama match GET /api/order/history (order_number="history" jadi
@@ -167,7 +167,7 @@ func RegisterRoutes(app *fiber.App) {
 	orderProtectedRouter.Get("/history", orderHandler.GetHistory)
 
 	// PUBLIK -- detail lengkap 1 order (breakdown item + QR ulang kalau masih pending). Lihat
-	// DOKUMENTASI API/MOBILE/ORDER/ORDER DETAIL.md. SENGAJA didaftarkan PALING TERAKHIR di antara
+	// documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/ORDER DETAIL.md. SENGAJA didaftarkan PALING TERAKHIR di antara
 	// route /order (setelah /history di atas) -- ini route paling generik ("/:order_number" match
 	// APA PUN 1 segment, termasuk "history"), jadi harus kalah prioritas dari semua route statis
 	// /order lain.
@@ -190,7 +190,7 @@ func RegisterRoutes(app *fiber.App) {
 	// publik) -- gak ada skenario "top-up tanpa identitas". SELALU lewat payment gateway (gak
 	// ada jalur tunai kayak Kiosk/POS, customer app gak pernah pegang uang fisik). Reuse
 	// GET PAYMENT METHOD LIST.md yang sudah ada buat resolve payment_gateway_code (gak ada
-	// endpoint list terpisah, disepakati eksplisit). Lihat DOKUMENTASI API/MOBILE/ACCOUNT/TOP UP/
+	// endpoint list terpisah, disepakati eksplisit). Lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/ACCOUNT/TOP UP/
 	// (CREATE.md, CHECK STATUS.md, HISTORY.md).
 	topupHandler := topup.NewHandler(config.DB)
 	accountRouter.Post("/balance/topup", topupHandler.Create)
@@ -218,32 +218,32 @@ func RegisterRoutes(app *fiber.App) {
 	qrOrderRouter.Post("/create-order", qrOrderHandler.Create)
 	// Polling status pembayaran (sambil QR ditampilin) -- REUSE SyncPaymentStatus() yang sama
 	// dipakai member app, "kepemilikan"-nya dicek dari branch (4 kode), bukan member/token. Lihat
-	// DOKUMENTASI API/QR ORDER/PAYMENT STATUS.md.
+	// documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/PAYMENT STATUS.md.
 	qrOrderRouter.Get("/order/:order_number/payment-status", qrOrderHandler.PaymentStatus)
 	// Preview harga/pajak sebelum submit -- REUSE calculateOrder() yang sama dipakai Create().
-	// Lihat DOKUMENTASI API/QR ORDER/CALCULATE.md.
+	// Lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/ORDER/CALCULATE.md.
 	qrOrderRouter.Post("/calculate", qrOrderHandler.Calculate)
 	// Struk lengkap (breakdown item + status bayar live-synced + QR ulang kalau masih pending) --
 	// REUSE resolveOrderDetailCore() yang sama dipakai GetDetail() member app. Lihat DOKUMENTASI
 	// API/QR ORDER/ORDER DETAIL.md.
 	qrOrderRouter.Get("/order/:order_number", qrOrderHandler.GetDetail)
-	// List promo publik (flag_required_member=false doang) -- lihat DOKUMENTASI API/QR ORDER/
+	// List promo publik (flag_required_member=false doang) -- lihat documentation/sudomobile/DOKUMENTASI API/QR ORDER/
 	// GET LIST PROMO.md.
 	qrOrderRouter.Get("/promo", qrOrderHandler.GetListPromo)
 
 	// Pohon menu + harga + pajak + package -- REUSE resolveVisitPurposeDetail() yang sama dipakai
-	// member app (branch_id/visit_purpose_id dari 4 kode, bukan path). Lihat DOKUMENTASI API/QR
+	// member app (branch_id/visit_purpose_id dari 4 kode, bukan path). Lihat documentation/sudomobile/DOKUMENTASI API/QR
 	// ORDER/GET VISIT PURPOSE DETAIL.md.
 	qrVisitPurposeHandler := visitpurpose.NewQRHandler(config.DB)
 	qrOrderRouter.Get("/visit-purpose/detail", qrVisitPurposeHandler.GetDetail)
 	// Daftar visit purpose 1 branch (2026-09-18) -- LEBIH DIKIT dari 4 kode (cuma db_code+
 	// company_code+branch_code, lewat qrorder.ResolveBranch()), dipakai customer NEMUIN
-	// visit_purpose_code SEBELUM lanjut ke endpoint lain manapun. Lihat DOKUMENTASI API/QR
+	// visit_purpose_code SEBELUM lanjut ke endpoint lain manapun. Lihat documentation/sudomobile/DOKUMENTASI API/QR
 	// ORDER/GET VISIT PURPOSE LIST.md.
 	qrOrderRouter.Get("/visit-purpose/list", qrVisitPurposeHandler.GetList)
 
 	// Daftar payment method (gateway-only, scope branch+visit_purpose) -- REUSE
-	// resolvePaymentMethodList() yang sama dipakai member app. Lihat DOKUMENTASI API/QR ORDER/GET
+	// resolvePaymentMethodList() yang sama dipakai member app. Lihat documentation/sudomobile/DOKUMENTASI API/QR ORDER/GET
 	// PAYMENT METHOD LIST.md.
 	qrPaymentMethodHandler := paymentmethod.NewQRHandler(config.DB)
 	qrOrderRouter.Get("/payment-method", qrPaymentMethodHandler.GetList)
@@ -251,7 +251,7 @@ func RegisterRoutes(app *fiber.App) {
 	// Daftar branch 1 company (2026-09-18) -- CUMA db_code+company_code (qrorder.ResolveCompany()),
 	// dipakai customer NEMUIN branch_code SEBELUM Get Visit Purpose List di atas -- 2 endpoint ini
 	// bareng-bareng bikin alur "scan QR company -> pilih branch -> pilih visit purpose" buat QR
-	// yang gak encode branch/visit purpose spesifik. Lihat DOKUMENTASI API/QR ORDER/GET BRANCH
+	// yang gak encode branch/visit purpose spesifik. Lihat documentation/sudomobile/DOKUMENTASI API/QR ORDER/GET BRANCH
 	// LIST.md.
 	qrBranchHandler := branch.NewQRHandler(config.DB)
 	qrOrderRouter.Get("/branch-list", qrBranchHandler.GetList)

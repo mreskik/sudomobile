@@ -16,7 +16,7 @@ var DB *bun.DB
 
 // InitDB: konek langsung ke Postgres ERP (db_sudocore_dev) yang sama dipakai sudocore2 --
 // sudomobile query langsung ke situ (master_member/master_promo/dst), sama pola kayak
-// APIANDORDER, bukan proxy HTTP ke sudocore2.
+// sudobridge, bukan proxy HTTP ke sudocore2.
 func InitDB() {
 	dsn := "postgres://" + os.Getenv("DB_USER") + ":" + os.Getenv("DB_PASS") + "@" + os.Getenv("DB_HOST") + ":" + os.Getenv("DB_PORT") + "/" + os.Getenv("DB_NAME") + "?sslmode=disable"
 

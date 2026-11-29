@@ -14,11 +14,11 @@ import "time"
 // disepakati eksplisit), field `id` di response situ = master_payment_method.id.
 //
 // payment_gateway_code SENGAJA GAK diterima dari body (2026-09-22, konsisten sama perbaikan
-// APIANDORDER/Kiosk) -- di-resolve SERVER-SIDE dari payment_method_id di service.go, BUKAN
+// sudobridge/Kiosk) -- di-resolve SERVER-SIDE dari payment_method_id di service.go, BUKAN
 // dipercaya dari client. payment_method_id yang tersimpan ke member_topup_online.payment_method_id
 // (PK master_payment_method, unik) -- BUKAN payment_gateway_code (gak ada constraint unique di
 // situ, bisa ambigu kalau ada >1 payment method beda pakai kode gateway yang sama -- ini bug yang
-// sempat kejadian di Kiosk sebelum diperbaiki bareng, lihat DOKUMENTASI BACKGROUND JOB/MEMBER
+// sempat kejadian di Kiosk sebelum diperbaiki bareng, lihat documentation/sudomobile/DOKUMENTASI BACKGROUND JOB/MEMBER
 // BALANCE JURNAL.md di sudocore2).
 // Amount string (2026-09-22, DIBENERIN -- sebelumnya sempat float64, gak konsisten sama standar
 // aplikasi: SEMUA field nominal uang di sudomobile itu string, bukan float -- TaxAmount/
@@ -32,7 +32,7 @@ type createTopupRequest struct {
 }
 
 // createTopupResponse -- top-up mobile SELALU gateway (gak ada jalur tunai/langsung final kayak
-// createCashTopup APIANDORDER), jadi status SELALU "pending" + data QR di response sukses.
+// createCashTopup sudobridge), jadi status SELALU "pending" + data QR di response sukses.
 type createTopupResponse struct {
 	ReferenceNumber string  `json:"reference_number"`
 	Status          string  `json:"status"`

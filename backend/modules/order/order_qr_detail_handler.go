@@ -76,7 +76,7 @@ type qrOrderDetailResult struct {
 // GetDetail: GET /qr-order/order/:order_number?db_code=&company_code=&branch_code=&
 // visit_purpose_code= -- versi QR Order dari GetDetail() (member app, order_detail_handler.go) di
 // atas. REUSE LANGSUNG resolveOrderDetailCore() (item+package+payment, fungsi SAMA PERSIS dipakai
-// member app) -- cuma header query & cara ngecek kepemilikan yang beda. Lihat DOKUMENTASI API/QR
+// member app) -- cuma header query & cara ngecek kepemilikan yang beda. Lihat documentation/sudomobile/DOKUMENTASI API/QR
 // ORDER/ORDER DETAIL.md.
 func (h *qrHandler) GetDetail(c fiber.Ctx) error {
 	res := helpers.NewResponse()

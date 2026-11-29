@@ -64,7 +64,7 @@ type createOrderResult struct {
 // (konfirmasi 2026-08-24): (1) insert mb_order+mb_order_detail(+_package) dalam 1 transaksi,
 // pakai ULANG calculateOrder() yang SAMA PERSIS dipakai Calculate() (harga/pajak/promo di
 // preview keranjang GAK PERNAH beda sama yang beneran ke-charge, karena literally fungsi yang
-// sama); (2) minta QR ke service `payment` (dev/payment/), insert mb_order_payment_request
+// sama); (2) minta QR ke service `sudopayment` (dev/sudopayment/), insert mb_order_payment_request
 // (attempt tracking, mirror tr_kiosk_payment_request POS -- lihat migration
 // cmd/migration/119_create_table_mb_order.sql buat catatan desainnya).
 //
@@ -266,12 +266,12 @@ func insertOrder(ctx context.Context, db *bun.DB, orderNumber string, memberID i
 				order_number, branch_id, member_id, visit_purpose_id, order_type, pax, status,
 				order_fee, total_service_charge, delivery_cost,
 				sub_total, total_discount, total_tax, grand_total, rounding_amount, total_billing, point_redeem_amount,
-				flag_inclusive_tax, customer_phone_number, company_id, order_source, order_name
-			) VALUES (?, ?, ?, ?, 'takeaway', NULL, 'pending', ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'mobile', ?)
+				flag_inclusive_tax, customer_phone_number, order_source, order_name
+			) VALUES (?, ?, ?, ?, 'takeaway', NULL, 'pending', ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'mobile', ?)
 		`, orderNumber, body.BranchID, memberIDParam, body.VisitPurposeID,
 			result.OrderFee, result.TotalServiceCharge,
 			result.SubTotal, result.TotalDiscount, result.TotalTax, result.GrandTotal, result.RoundingAmount, result.TotalBilling, result.PointRedeemAmount,
-			result.FlagInclusiveTax, nullIfEmpty(body.CustomerPhoneNumber), companyID, nullIfEmpty(body.CustomerName),
+			result.FlagInclusiveTax, nullIfEmpty(body.CustomerPhoneNumber), nullIfEmpty(body.CustomerName),
 		).Exec(ctx)
 		if err != nil {
 			return err
@@ -370,7 +370,7 @@ func insertOrderItems(ctx context.Context, tx bun.Tx, orderNumber string, result
 // requestPaymentForOrder: insert mb_order_payment_request SEBELUM manggil service payment
 // (status 'pending' dulu), baru manggil -- mirror PERSIS pola Kiosk POS
 // (App\Services\PaymentGatewayServices::RequestPayment(), lihat
-// POS/posv1-laravel/DOKUMENTASI API/KIOSK/KIOSK PAYMENT REQUEST.md): kalau ternyata gagal,
+// sudopos/posv1-laravel/DOKUMENTASI API/KIOSK/KIOSK PAYMENT REQUEST.md): kalau ternyata gagal,
 // baris di-update jadi 'failed', BUKAN dibiarin nyangkut 'pending' palsu. Gagal request payment
 // TIDAK membatalkan order yang udah ke-insert -- order tetap valid, cuma responsenya kasih tau
 // payment-nya gagal (client bisa coba lagi lewat mekanisme retry yang belum dibangun).

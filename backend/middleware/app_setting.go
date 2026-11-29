@@ -29,7 +29,7 @@ const (
 // sudocore2) -- beda dari company_id yang udah lebih dulu ada buat scoping company.
 //
 // Response selalu HTTP 200 -- sukses/gagal ditentuin dari `code` di body (0 = sukses, 100 =
-// error), sama convention yang dipakai sudocore2/APIANDORDER, bukan HTTP status code.
+// error), sama convention yang dipakai sudocore2/sudobridge, bukan HTTP status code.
 func AppSetting(db *bun.DB, key []byte) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		res := helpers.NewResponse()

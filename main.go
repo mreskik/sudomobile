@@ -25,7 +25,7 @@ func main() {
 	config.InitPaymentGatewayEndpoint()
 	heartbeat.InitOfflineThreshold()
 
-	// Background job -- lihat DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
+	// Background job -- lihat documentation/sudomobile/DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
 	go orderstatuschanger.RunLoop()
 	go topupstatuschanger.RunLoop()
 

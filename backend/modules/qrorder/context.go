@@ -1,6 +1,6 @@
 // Package qrorder: resolve kode identitas request QR Order (db_code/company_code/branch_code/
 // visit_purpose_code) -- SATU tempat, dipakai bareng SEMUA endpoint QR Order biar barrier &
-// pesan error-nya konsisten di semua tempat. Lihat DOKUMENTASI API/QR ORDER/KETENTUAN QR
+// pesan error-nya konsisten di semua tempat. Lihat documentation/sudomobile/DOKUMENTASI API/QR ORDER/KETENTUAN QR
 // ORDER.md (bagian "Identitas request" + "Barrier / validasi").
 //
 // TIGA level resolve (2026-09-18, sebelumnya cuma 1 -- SEMUA endpoint wajib 4 kode penuh):

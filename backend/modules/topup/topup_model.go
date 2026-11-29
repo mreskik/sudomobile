@@ -7,8 +7,8 @@ import (
 )
 
 // MemberTopupOnlineModel: mirror tabel member_topup_online (migration 093 di sudocore2) -- TABEL
-// YANG SAMA dipakai APIANDORDER buat top-up dari Kiosk/POS (lihat
-// APIANDORDER/backend/modules/apipos/membertopup/membertopup_model.go). sudomobile nulis LANGSUNG
+// YANG SAMA dipakai sudobridge buat top-up dari Kiosk/POS (lihat
+// sudobridge/backend/modules/apipos/membertopup/membertopup_model.go). sudomobile nulis LANGSUNG
 // ke tabel ini (connect DB yang sama, gak ada sync/bridge layer), source di sini SELALU 'mobile'.
 //
 // Baris ini cuma "pemicu" -- begitu status jadi 'paid', baris ke member_balance_ledger baru

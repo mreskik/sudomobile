@@ -8,7 +8,7 @@
 // satu-satunya hasil yang mungkin cuma 1 arah.
 //
 // Pola-nya niru PERSIS pointcheck di sudocore2 (RunLoop()/RunOnce(), gak pakai library cron
-// eksternal) -- lihat DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
+// eksternal) -- lihat documentation/sudomobile/DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
 package orderstatuschanger
 
 import (

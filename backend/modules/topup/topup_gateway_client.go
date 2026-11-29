@@ -12,7 +12,7 @@ import (
 )
 
 // createQrisRequest/paymentGatewayResponse/paymentGatewayEnvelope -- mirror PERSIS DTO service
-// `payment`, SAMA seperti order/payment_gateway_client.go. Duplikasi sengaja (bukan diekstrak jadi
+// `sudopayment`, SAMA seperti order/payment_gateway_client.go. Duplikasi sengaja (bukan diekstrak jadi
 // shared package) -- konsisten sama pola project ini sejauh ini, tiap module order/topup megang
 // client-nya sendiri-sendiri.
 type createQrisRequest struct {
@@ -43,7 +43,7 @@ type paymentGatewayEnvelope struct {
 }
 
 // requestQrisPayment: proxy ke POST {PAYMENT_GATEWAY_ENDPOINT}/payment-gateway/qris -- order_id
-// di sini diisi reference_number top-up (bukan order_number), service `payment` gak beda-bedain,
+// di sini diisi reference_number top-up (bukan order_number), service `sudopayment` gak beda-bedain,
 // cuma butuh id unik buat identifikasi transaksi.
 func requestQrisPayment(referenceNumber, paymentGatewayCode string, amount int64, branchID int64) (*paymentGatewayResponse, error) {
 	body, err := json.Marshal(createQrisRequest{
@@ -106,7 +106,7 @@ func getPaymentGatewayStatus(referenceNumber string) (*paymentGatewayResponse, e
 }
 
 // cancelPaymentGateway: proxy ke POST {PAYMENT_GATEWAY_ENDPOINT}/payment-gateway/{order_id}/cancel
-// -- dipakai fallback expired (mirror pola CheckStatus() APIANDORDER: expired_at lokal lewat tapi
+// -- dipakai fallback expired (mirror pola CheckStatus() sudobridge: expired_at lokal lewat tapi
 // gateway masih 'pending' -- webhook mungkin gak akan pernah nyampe, cancel eksplisit ke gateway).
 func cancelPaymentGateway(referenceNumber string) error {
 	client := &http.Client{Timeout: 10 * time.Second}

@@ -6,7 +6,7 @@
 // di-FINALIZE jadi 'paid', bukan di-mark expired. Nama "expiry" nyesetin, seolah cuma 1 arah hasil.
 //
 // Pola-nya niru PERSIS orderexpiry (RunLoop()/RunOnce(), reuse fungsi inti yang sama dipakai
-// endpoint) -- lihat DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
+// endpoint) -- lihat documentation/sudomobile/DOKUMENTASI BACKGROUND JOB/POLA UMUM.md.
 //
 // Kenapa job ini perlu (2026-09-22): sebelum ini, member_topup_online gak punya jaring pengaman
 // sama sekali -- beda dari order yang udah dijaga orderexpiry. Top-up yang gak pernah dipoll

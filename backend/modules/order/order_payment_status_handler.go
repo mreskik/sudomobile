@@ -48,7 +48,7 @@ type orderOwnerRow struct {
 //  6. Kalau expired -> mb_order.status ikut disinkronin jadi 'expired' (guard WHERE
 //     status='pending', biar gak nabrak state lain). Selain dipicu polling manual kayak di
 //     sini, sinkronisasi yang sama juga dijalanin background job `orderstatuschanger` (5 menit
-//     sekali, lihat DOKUMENTASI BACKGROUND JOB/ORDER STATUS CHANGER.md) -- jaring pengaman buat
+//     sekali, lihat documentation/sudomobile/DOKUMENTASI BACKGROUND JOB/ORDER STATUS CHANGER.md) -- jaring pengaman buat
 //     order yang customer-nya ninggalin app dan gak pernah polling lagi.
 func (h *handler) CheckPaymentStatus(c fiber.Ctx) error {
 	res := helpers.NewResponse()
@@ -151,7 +151,7 @@ func SyncPaymentStatus(ctx context.Context, db *bun.DB, orderNumber, currentOrde
 // buat order yang ternyata gagal di-finalize.
 //
 // pg_notify('mb_order_paid', '{branch_id}:{order_number}') -- disepakati 2026-08-26, dikonsumsi
-// APIANDORDER (LISTEN, relay ke worker POS lewat WebSocket per branch). Level APLIKASI (bukan DB
+// sudobridge (LISTEN, relay ke worker POS lewat WebSocket per branch). Level APLIKASI (bukan DB
 // trigger) -- keputusan final, lihat CATATAN INTERNAL.md.
 func finalizeSettledPayment(ctx context.Context, db *bun.DB, orderNumber, paymentGatewayOrderID string, paymentMethodID int64, amount string) error {
 	return db.RunInTx(ctx, nil, func(ctx context.Context, tx bun.Tx) error {
@@ -238,7 +238,9 @@ func refundMemberPoint(ctx context.Context, tx bun.Tx, orderNumber string) error
 		Amount    float64 `bun:"amount"`
 	}
 	err := tx.NewRaw(`
-		SELECT mo.member_id, mo.branch_id, mo.company_id, mo.point_redeem_amount AS amount
+		SELECT mo.member_id, mo.branch_id,
+			(SELECT mb.company_id FROM master_branch mb WHERE mb.id = mo.branch_id) AS company_id,
+			mo.point_redeem_amount AS amount
 		FROM mb_order mo WHERE mo.order_number = ? AND mo.point_redeem_amount > 0
 	`, orderNumber).Scan(ctx, &redeemed)
 	if err != nil {

@@ -24,7 +24,7 @@ type qrVisitPurposeListItem struct {
 // NEMUIN visit_purpose_code-nya). Filter PERSIS SAMA (flag_mobile_customer + is_active di kedua
 // tabel) -- query ditulis ulang (bukan diekstrak) karena kolom yang di-SELECT beda (`code`
 // ditambah, `id` baris bvp dibuang), sama pertimbangan kayak endpoint QR Order lain. Lihat
-// DOKUMENTASI API/QR ORDER/ORDER/GET VISIT PURPOSE LIST.md.
+// documentation/sudomobile/DOKUMENTASI API/MOBILE/MENU/GET VISIT PURPOSE LIST.md.
 func (h *qrHandler) GetList(c fiber.Ctx) error {
 	res := helpers.NewResponse()
 	ctx := c.Context()

@@ -61,7 +61,7 @@ type checkNumberResponse struct {
 // yang sama-sama nyoba "nebak" format, ujung-ujungnya malah bentrok.
 //
 // Response selalu HTTP 200 -- sukses/gagal ditentuin dari `code` di body, sama convention
-// yang dipakai sudocore2/APIANDORDER.
+// yang dipakai sudocore2/sudobridge.
 func (h *handler) CheckNumber(c fiber.Ctx) error {
 	res := helpers.NewResponse()
 

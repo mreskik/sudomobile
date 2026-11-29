@@ -12,7 +12,7 @@ import (
 const memberIDLocalsKey = "member_id"
 
 // Auth: validasi session token (hasil Register/LoginOTP) dari header `Authorization: Bearer
-// <token>` -- sama pola BranchTokenAuth di APIANDORDER, cuma di sini tokennya scoped ke
+// <token>` -- sama pola BranchTokenAuth di sudobridge, cuma di sini tokennya scoped ke
 // customer (mobile_member_session), bukan ke branch. Token gak ada/invalid/expired -> ditolak,
 // member_id valid -> disimpen ke locals, diambil lewat middleware.MemberID(c).
 func Auth(db *bun.DB) fiber.Handler {

@@ -11,8 +11,8 @@ import (
 	"sudomobile/backend/config"
 )
 
-// createQrisRequest/paymentGatewayResponse: mirror PERSIS DTO service `payment`
-// (payment/backend/modules/paymentgateway/paymentgateway_dto.go) -- CompanyID SENGAJA gak ada
+// createQrisRequest/paymentGatewayResponse: mirror PERSIS DTO service `sudopayment`
+// (sudopayment/backend/modules/paymentgateway/paymentgateway_dto.go) -- CompanyID SENGAJA gak ada
 // field-nya, service yang resolve sendiri dari BranchID (lihat PaymentGatewayService
 // .CreateQrisPayment, dijelasin di sana kenapa company_id gak boleh dipercaya dari caller).
 type createQrisRequest struct {

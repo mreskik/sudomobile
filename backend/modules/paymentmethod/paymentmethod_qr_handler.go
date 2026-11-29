@@ -26,7 +26,7 @@ func NewQRHandler(db *bun.DB) QRHandler {
 // GetList: GET /qr-order/payment-method?db_code=&company_code=&branch_code=&visit_purpose_code=
 // -- versi QR Order dari GetList() (member app) di atas. REUSE LANGSUNG resolvePaymentMethodList()
 // -- fungsi query yang SAMA PERSIS -- cuma beda cara nunjuk branch+visit_purpose (4 kode di
-// query, bukan path). Lihat DOKUMENTASI API/QR ORDER/GET PAYMENT METHOD LIST.md.
+// query, bukan path). Lihat documentation/sudomobile/DOKUMENTASI API/MOBILE/MENU/GET PAYMENT METHOD LIST.md.
 func (h *qrHandler) GetList(c fiber.Ctx) error {
 	res := helpers.NewResponse()
 	ctx := c.Context()
