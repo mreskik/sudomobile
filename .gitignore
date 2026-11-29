@@ -6,3 +6,10 @@ tmp/
 CATATAN INTERNAL.md
 storage/
 DOKUMENTASI BACKGROUND JOB/
+
+# env turunan tidak boleh ter-commit, kecuali contoh
+.env.*
+!.env.example
+!.env.*.example
+/sudomobile
+*.exe
