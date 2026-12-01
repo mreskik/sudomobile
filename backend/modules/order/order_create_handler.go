@@ -167,7 +167,10 @@ func (h *handler) Create(c fiber.Ctx) error {
 		return c.JSON(res.SetCode(100).SetMessage("branch not found"))
 	}
 
-	orderNumber := generateOrderNumber(branchCode)
+	orderNumber, err := generateOrderNumber(ctx, branchCode)
+	if err != nil {
+		return c.JSON(res.SetCode(100).SetMessage("failed to generate order number"))
+	}
 
 	// WALLET_PAYMENT (type_id=5, paymentmethod.WalletPaymentMethodTypeID) -- jalur TERPISAH
 	// TOTAL dari gateway (2026-10-01): settle INSTAN saat create (gak ada QR/polling), saldo
@@ -387,7 +390,7 @@ func requestPaymentForOrder(ctx context.Context, db *bun.DB, orderNumber string,
 		return paymentInfo{Status: "failed", FailureReason: &reason}
 	}
 
-	gatewayResp, err := requestQrisPayment(orderNumber, gatewayCode, amountInt, branchID)
+	gatewayResp, err := requestQrisPayment(ctx, orderNumber, gatewayCode, amountInt, branchID)
 	if err != nil {
 		reason := err.Error()
 		_, _ = db.NewRaw(`UPDATE mb_order_payment_request SET status = 'failed', updated_at = now() WHERE order_id = ?`, orderNumber).Exec(ctx)

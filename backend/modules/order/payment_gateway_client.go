@@ -1,14 +1,12 @@
 package order
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
-	"time"
 
-	"sudomobile/backend/config"
+	"sudomobile/backend/gatewayclient"
 )
 
 // createQrisRequest/paymentGatewayResponse: mirror PERSIS DTO service `sudopayment`
@@ -45,7 +43,7 @@ type paymentGatewayEnvelope struct {
 // requestQrisPayment: proxy ke POST {PAYMENT_GATEWAY_ENDPOINT}/payment-gateway/qris -- mirror
 // PaymentGatewayServices::RequestPayment() POS. Timeout pendek (10 detik) sengaja dipasang --
 // ini dipanggil SINKRON di tengah alur save-order, gak boleh nge-hang lama nunggu service lain.
-func requestQrisPayment(orderID, paymentGatewayCode string, amount int64, branchID int) (*paymentGatewayResponse, error) {
+func requestQrisPayment(ctx context.Context, orderID, paymentGatewayCode string, amount int64, branchID int) (*paymentGatewayResponse, error) {
 	body, err := json.Marshal(createQrisRequest{
 		OrderID:            orderID,
 		PaymentGatewayCode: paymentGatewayCode,
@@ -56,14 +54,7 @@ func requestQrisPayment(orderID, paymentGatewayCode string, amount int64, branch
 		return nil, err
 	}
 
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Post(config.PaymentGatewayEndpoint+"/payment-gateway/qris", "application/json", bytes.NewReader(body))
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	respBody, err := io.ReadAll(resp.Body)
+	respBody, err := gatewayclient.Call(ctx, http.MethodPost, "/payment-gateway/qris", body)
 	if err != nil {
 		return nil, err
 	}
@@ -82,15 +73,8 @@ func requestQrisPayment(orderID, paymentGatewayCode string, amount int64, branch
 // cancelPaymentGateway: proxy ke POST {PAYMENT_GATEWAY_ENDPOINT}/payment-gateway/{order_id}/cancel.
 // Mirror PaymentGatewayServices::CancelPendingAttempt() POS (bagian yang beneran manggil
 // Midtrans-nya).
-func cancelPaymentGateway(orderID string) error {
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Post(config.PaymentGatewayEndpoint+"/payment-gateway/"+orderID+"/cancel", "application/json", nil)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	respBody, err := io.ReadAll(resp.Body)
+func cancelPaymentGateway(ctx context.Context, orderID string) error {
+	respBody, err := gatewayclient.Call(ctx, http.MethodPost, "/payment-gateway/"+orderID+"/cancel", nil)
 	if err != nil {
 		return err
 	}
@@ -111,15 +95,8 @@ func cancelPaymentGateway(orderID string) error {
 // getPaymentGatewayStatus: proxy ke GET {PAYMENT_GATEWAY_ENDPOINT}/payment-gateway/{order_id} --
 // live-check status transaksi (dipoll sambil QR ditampilin ke customer). Mirror
 // PaymentGatewayServices::CheckStatus() POS.
-func getPaymentGatewayStatus(orderID string) (*paymentGatewayResponse, error) {
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Get(config.PaymentGatewayEndpoint + "/payment-gateway/" + orderID)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	respBody, err := io.ReadAll(resp.Body)
+func getPaymentGatewayStatus(ctx context.Context, orderID string) (*paymentGatewayResponse, error) {
+	respBody, err := gatewayclient.Call(ctx, http.MethodGet, "/payment-gateway/"+orderID, nil)
 	if err != nil {
 		return nil, err
 	}

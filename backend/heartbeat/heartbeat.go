@@ -8,6 +8,9 @@ package heartbeat
 
 import (
 	"context"
+	"database/sql"
+	"errors"
+	"log"
 	"os"
 	"strconv"
 	"time"
@@ -46,6 +49,11 @@ func IsOnline(ctx context.Context, db *bun.DB, branchID int) bool {
 	// mending nolak order daripada nerima order buat branch yang statusnya gak kebaca jelas.
 	err := db.NewRaw(`SELECT last_ping_at FROM branch_heartbeat WHERE branch_id = ?`, branchID).Scan(ctx, &lastPingAt)
 	if err != nil {
+		// Belum pernah ada heartbeat = offline yang sah (tanpa log). Galat LAIN (DB, atau tenant hilang di ctx) tetap fail-safe ke false, tetapi
+		// DICATAT: tanpa log, tenant yang hilang tampak sebagai "cabang offline" yang menyesatkan.
+		if !errors.Is(err, sql.ErrNoRows) {
+			log.Printf("heartbeat: gagal membaca branch_heartbeat branch %d (dianggap offline): %v", branchID, err)
+		}
 		return false
 	}
 	return time.Since(lastPingAt) < OfflineThreshold

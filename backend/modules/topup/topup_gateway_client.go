@@ -1,14 +1,12 @@
 package topup
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
-	"time"
 
-	"sudomobile/backend/config"
+	"sudomobile/backend/gatewayclient"
 )
 
 // createQrisRequest/paymentGatewayResponse/paymentGatewayEnvelope -- mirror PERSIS DTO service
@@ -45,7 +43,7 @@ type paymentGatewayEnvelope struct {
 // requestQrisPayment: proxy ke POST {PAYMENT_GATEWAY_ENDPOINT}/payment-gateway/qris -- order_id
 // di sini diisi reference_number top-up (bukan order_number), service `sudopayment` gak beda-bedain,
 // cuma butuh id unik buat identifikasi transaksi.
-func requestQrisPayment(referenceNumber, paymentGatewayCode string, amount int64, branchID int64) (*paymentGatewayResponse, error) {
+func requestQrisPayment(ctx context.Context, referenceNumber, paymentGatewayCode string, amount int64, branchID int64) (*paymentGatewayResponse, error) {
 	body, err := json.Marshal(createQrisRequest{
 		OrderID:            referenceNumber,
 		PaymentGatewayCode: paymentGatewayCode,
@@ -56,14 +54,7 @@ func requestQrisPayment(referenceNumber, paymentGatewayCode string, amount int64
 		return nil, err
 	}
 
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Post(config.PaymentGatewayEndpoint+"/payment-gateway/qris", "application/json", bytes.NewReader(body))
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	respBody, err := io.ReadAll(resp.Body)
+	respBody, err := gatewayclient.Call(ctx, http.MethodPost, "/payment-gateway/qris", body)
 	if err != nil {
 		return nil, err
 	}
@@ -81,15 +72,8 @@ func requestQrisPayment(referenceNumber, paymentGatewayCode string, amount int64
 
 // getPaymentGatewayStatus: proxy ke GET {PAYMENT_GATEWAY_ENDPOINT}/payment-gateway/{order_id} --
 // live-check status transaksi, dipoll sambil QR ditampilin ke customer.
-func getPaymentGatewayStatus(referenceNumber string) (*paymentGatewayResponse, error) {
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Get(config.PaymentGatewayEndpoint + "/payment-gateway/" + referenceNumber)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	respBody, err := io.ReadAll(resp.Body)
+func getPaymentGatewayStatus(ctx context.Context, referenceNumber string) (*paymentGatewayResponse, error) {
+	respBody, err := gatewayclient.Call(ctx, http.MethodGet, "/payment-gateway/"+referenceNumber, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -108,15 +92,8 @@ func getPaymentGatewayStatus(referenceNumber string) (*paymentGatewayResponse, e
 // cancelPaymentGateway: proxy ke POST {PAYMENT_GATEWAY_ENDPOINT}/payment-gateway/{order_id}/cancel
 // -- dipakai fallback expired (mirror pola CheckStatus() sudobridge: expired_at lokal lewat tapi
 // gateway masih 'pending' -- webhook mungkin gak akan pernah nyampe, cancel eksplisit ke gateway).
-func cancelPaymentGateway(referenceNumber string) error {
-	client := &http.Client{Timeout: 10 * time.Second}
-	resp, err := client.Post(config.PaymentGatewayEndpoint+"/payment-gateway/"+referenceNumber+"/cancel", "application/json", nil)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	respBody, err := io.ReadAll(resp.Body)
+func cancelPaymentGateway(ctx context.Context, referenceNumber string) error {
+	respBody, err := gatewayclient.Call(ctx, http.MethodPost, "/payment-gateway/"+referenceNumber+"/cancel", nil)
 	if err != nil {
 		return err
 	}

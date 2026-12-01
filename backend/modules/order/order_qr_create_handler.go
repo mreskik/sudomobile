@@ -158,7 +158,10 @@ func (h *qrHandler) Create(c fiber.Ctx) error {
 	}
 
 	orderType := resolveQROrderType(ctx, h.db, qrCtx.VisitPurposeID)
-	orderNumber := generateOrderNumber(qrCtx.BranchCode)
+	orderNumber, err := generateOrderNumber(ctx, qrCtx.BranchCode)
+	if err != nil {
+		return c.JSON(res.SetCode(100).SetMessage("failed to generate order number"))
+	}
 	companyID := qrCtx.CompanyID
 	if err := insertQROrder(ctx, h.db, orderNumber, &companyID, qrCtx.BranchID, qrCtx.VisitPurposeID, orderType, body.OrderName, nullIfEmpty(body.CustomerPhoneNumber), calcResult); err != nil {
 		return c.JSON(res.SetCode(100).SetMessage("failed to save order"))

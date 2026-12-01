@@ -29,7 +29,10 @@ func main() {
 	go orderstatuschanger.RunLoop()
 	go topupstatuschanger.RunLoop()
 
-	app := fiber.New()
+	// Immutable: getter Fiber (c.Get/c.Query/c.Params/...) mengembalikan SALINAN, bukan tampilan zero-copy ke buffer permintaan yang dipakai ulang.
+	// Tanpa ini, string request yang tersimpan di struct/cache/map berubah sendiri saat permintaan berikutnya menimpa buffer (bug nyata di sudocore2:
+	// kode tenant di wrapper search_path tertukar). JANGAN dimatikan tanpa mengaudit semua tempat yang menyimpan string request.
+	app := fiber.New(fiber.Config{Immutable: true})
 
 	backend.RegisterRoutes(app)
 

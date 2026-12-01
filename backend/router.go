@@ -214,7 +214,8 @@ func RegisterRoutes(app *fiber.App) {
 	// SEMUA request QR Order. Pindah prefix ke "/qr-order" (di luar "/api" sama sekali) itu yang
 	// beneran lepas dari middleware itu, dites & kebukti jalan.
 	qrOrderHandler := order.NewQRHandler(config.DB)
-	qrOrderRouter := app.Group("/qr-order")
+	// db_code (kode tenant) WAJIB dan divalidasi di middleware.QRTenant sebelum handler; salah/kosong = error
+	qrOrderRouter := app.Group("/qr-order", middleware.QRTenant())
 	qrOrderRouter.Post("/create-order", qrOrderHandler.Create)
 	// Polling status pembayaran (sambil QR ditampilin) -- REUSE SyncPaymentStatus() yang sama
 	// dipakai member app, "kepemilikan"-nya dicek dari branch (4 kode), bukan member/token. Lihat

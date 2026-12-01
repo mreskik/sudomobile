@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"sudomobile/backend/modules/paymentmethod"
+	"sudomobile/backend/tenant"
 
 	"github.com/shopspring/decimal"
 	"github.com/uptrace/bun"
@@ -19,8 +20,13 @@ import (
 // generateReferenceNumber() di modules/order/generators.go (order_number/payment_number),
 // duplikasi sengaja (package beda, belum ada shared helper lintas-module di project ini).
 // branch_code di-resolve dari branch_id yang dikirim client (lihat createTopupRequest).
-func generateTopupReference(branchCode string) string {
-	return "TU" + branchCode + time.Now().Format("20060102150405") + fmt.Sprintf("%02d", rand.Intn(100))
+func generateTopupReference(ctx context.Context, branchCode string) (string, error) {
+	// Awalan kode tenant (HURUF BESAR) WAJIB: nomor ini dikirim sebagai order_id ke sudopayment, yang menentukan tenant dari 4 karakter pertamanya.
+	code, err := tenant.Resolve(ctx)
+	if err != nil {
+		return "", err
+	}
+	return strings.ToUpper(code) + "TU" + branchCode + time.Now().Format("20060102150405") + fmt.Sprintf("%02d", rand.Intn(100)), nil
 }
 
 // resolvePaymentGatewayCode: payment_method_id -> payment_gateway_code, RESOLVE SERVER-SIDE
@@ -95,7 +101,10 @@ func CreateTopup(ctx context.Context, db *bun.DB, memberID int64, req createTopu
 		return nil, errMsg, err
 	}
 
-	referenceNumber := generateTopupReference(branchCode)
+	referenceNumber, err := generateTopupReference(ctx, branchCode)
+	if err != nil {
+		return nil, "", err
+	}
 	// amount di-normalisasi ulang jadi 2 desimal (bukan req.Amount apa adanya) -- client bisa
 	// kirim format bebas ("100000", "100000.5", dst), disamain dulu biar konsisten sama kolom
 	// NUMERIC(20,2) di DB.
@@ -120,7 +129,7 @@ func CreateTopup(ctx context.Context, db *bun.DB, memberID int64, req createTopu
 	}
 
 	amountInt := amount.Round(0).IntPart()
-	gatewayResp, err := requestQrisPayment(referenceNumber, paymentGatewayCode, amountInt, req.BranchID)
+	gatewayResp, err := requestQrisPayment(ctx, referenceNumber, paymentGatewayCode, amountInt, req.BranchID)
 	if err != nil {
 		// gagal minta QR -- attempt ini gak jadi kepakai, jangan nyangkut 'pending' palsu (sama
 		// pola createGatewayTopup() sudobridge).
@@ -181,7 +190,7 @@ func CheckTopupStatus(ctx context.Context, db *bun.DB, memberID int64, reference
 		return &checkTopupStatusResponse{ReferenceNumber: referenceNumber, Status: topupRow.Status}, "", nil
 	}
 
-	gatewayResp, err := getPaymentGatewayStatus(referenceNumber)
+	gatewayResp, err := getPaymentGatewayStatus(ctx, referenceNumber)
 	if err != nil {
 		return nil, "", err
 	}
@@ -190,7 +199,7 @@ func CheckTopupStatus(ctx context.Context, db *bun.DB, memberID int64, reference
 	// FALLBACK: expired_at lokal udah lewat tapi gateway masih bilang 'pending' -- mirror pola
 	// sudobridge CheckStatus() (webhook mungkin gak akan pernah nyampe).
 	if status == "pending" && topupRow.ExpiredAt != nil && time.Now().After(*topupRow.ExpiredAt) {
-		_ = cancelPaymentGateway(referenceNumber)
+		_ = cancelPaymentGateway(ctx, referenceNumber)
 		status = "expired"
 	}
 

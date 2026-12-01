@@ -3,8 +3,10 @@ package middleware
 import (
 	"net/url"
 	"strconv"
+	"strings"
 
 	"sudomobile/backend/helpers"
+	"sudomobile/backend/tenant"
 
 	"github.com/gofiber/fiber/v3"
 	"github.com/uptrace/bun"
@@ -23,8 +25,8 @@ const (
 // setelah didekripsi bentuknya query-string-style
 // ("db_code=tesmisal&company_id=15&brand_id=24"). company_id & brand_id (2026-08-24) dipakai
 // jadi key (wajib angka & divalidasi eksistensinya ke master_company/master_brand masing-masing)
-// -- db_code SEMENTARA diabaikan (ditampung ke locals kalau ada, tapi gak wajib & gak
-// divalidasi), nunggu jelas db_code itu buat apa. brand_id dibutuhin buat scoping data yang
+// -- db_code (2026-11-30) = KODE TENANT: WAJIB dan divalidasi ke public.tenant, dipasang SEBELUM query
+// company/brand (tadinya sengaja diabaikan). brand_id dibutuhin buat scoping data yang
 // brand-specific (misal master_image_mb_cust, lihat MASTER IMAGE MOBILE CUSTOMER.md di
 // sudocore2) -- beda dari company_id yang udah lebih dulu ada buat scoping company.
 //
@@ -52,7 +54,20 @@ func AppSetting(db *bun.DB, key []byte) fiber.Handler {
 			return c.JSON(res.SetCode(100).SetMessage(appSettingHeader + " format is invalid"))
 		}
 
-		dbCode := values.Get("db_code")
+		// db_code = KODE TENANT (2026-11-30): WAJIB dan divalidasi ke public.tenant, dipasang SEBELUM query master_company/master_brand
+		// (tabel itu ada di schema tenant). Kosong/salah/tak dikenal = error; tidak ada tenant cadangan. Huruf besar/kecil sama saja.
+		dbCodeRaw := values.Get("db_code")
+		if strings.TrimSpace(dbCodeRaw) == "" {
+			return c.JSON(res.SetCode(100).SetMessage("db_code is required in " + appSettingHeader))
+		}
+		dbCode, ok := tenant.FromDBCode(dbCodeRaw)
+		if ok {
+			_, ok = tenant.Lookup(c.Context(), dbCode)
+		}
+		if !ok {
+			return c.JSON(res.SetCode(100).SetMessage("db_code is invalid"))
+		}
+		tenant.Set(c, dbCode)
 
 		companyIDRaw := values.Get("company_id")
 		if companyIDRaw == "" {

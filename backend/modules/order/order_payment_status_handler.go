@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 
 	"sudomobile/backend/helpers"
 
@@ -105,7 +104,7 @@ func SyncPaymentStatus(ctx context.Context, db *bun.DB, orderNumber, currentOrde
 		return "", nil, "", err
 	}
 
-	gatewayResp, err := getPaymentGatewayStatus(attempt.OrderID)
+	gatewayResp, err := getPaymentGatewayStatus(ctx, attempt.OrderID)
 	if err != nil {
 		return "", nil, "", err
 	}
@@ -191,7 +190,10 @@ func finalizeSettledPayment(ctx context.Context, db *bun.DB, orderNumber, paymen
 			return err
 		}
 
-		payload := fmt.Sprintf("%d:%s", branchID, orderNumber)
+		payload, err := paidNotifyPayload(ctx, branchID, orderNumber)
+		if err != nil {
+			return err
+		}
 		_, err = tx.NewRaw(`SELECT pg_notify('mb_order_paid', ?)`, payload).Exec(ctx)
 		return err
 	})

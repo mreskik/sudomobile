@@ -114,7 +114,7 @@ func cancelPendingAttempt(ctx context.Context, db *bun.DB, orderNumber string) (
 		return false, nil
 	}
 
-	gatewayResp, statusErr := getPaymentGatewayStatus(attempt.OrderID)
+	gatewayResp, statusErr := getPaymentGatewayStatus(ctx, attempt.OrderID)
 	if statusErr == nil && gatewayResp.Status == "settlement" {
 		if err := finalizeSettledPayment(ctx, db, orderNumber, attempt.OrderID, attempt.PaymentMethodID, attempt.Amount); err != nil {
 			return false, err
@@ -128,7 +128,7 @@ func cancelPendingAttempt(ctx context.Context, db *bun.DB, orderNumber string) (
 		return false, nil
 	}
 
-	if err := cancelPaymentGateway(attempt.OrderID); err != nil {
+	if err := cancelPaymentGateway(ctx, attempt.OrderID); err != nil {
 		return false, err
 	}
 	_, _ = db.NewRaw(`UPDATE mb_order_payment_request SET status = 'cancel', updated_at = now() WHERE order_id = ?`, attempt.OrderID).Exec(ctx)

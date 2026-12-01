@@ -1,9 +1,13 @@
 package order
 
 import (
+	"context"
 	"fmt"
 	"math/rand"
+	"strings"
 	"time"
+
+	"sudomobile/backend/tenant"
 
 	"github.com/google/uuid"
 )
@@ -20,13 +24,28 @@ func generateReferenceNumber(prefix, branchCode string) string {
 	return prefix + branchCode + time.Now().Format("20060102150405") + fmt.Sprintf("%02d", rand.Intn(100))
 }
 
-// generateOrderNumber: "NO" + branch_code + timestamp + 2 digit random. Dipanggil pas order
-// dibuat (create-order) -- SEMUA order dapet ini, terlepas nanti kebayar atau enggak.
-func generateOrderNumber(branchCode string) string {
-	return generateReferenceNumber("NO", branchCode)
+// tenantOrderPrefix: kode tenant 4 karakter, HURUF BESAR, dari context request. Awalan ini WAJIB ada di nomor yang dipakai sebagai order_id ke
+// sudopayment (2026-12-01): Midtrans satu akun hanya punya satu URL notifikasi, jadi sudopayment menentukan tenant dari 4 karakter pertama order_id.
+// Gagal tertutup: tanpa tenant di context, nomor TIDAK dibuat.
+func tenantOrderPrefix(ctx context.Context) (string, error) {
+	code, err := tenant.Resolve(ctx)
+	if err != nil {
+		return "", err
+	}
+	return strings.ToUpper(code), nil
 }
 
-// generatePaymentNumber: "QR" + branch_code + timestamp + 2 digit random. Dipanggil BELAKANGAN,
+// generateOrderNumber: kode tenant + "NO" + branch_code + timestamp + 2 digit random (mis. "TST9NOSBE2026111916245063"). Dipanggil pas order
+// dibuat (create-order) -- SEMUA order dapet ini, terlepas nanti kebayar atau enggak. Nomor ini juga yang dikirim sebagai order_id ke sudopayment.
+func generateOrderNumber(ctx context.Context, branchCode string) (string, error) {
+	prefix, err := tenantOrderPrefix(ctx)
+	if err != nil {
+		return "", err
+	}
+	return prefix + generateReferenceNumber("NO", branchCode), nil
+}
+
+// generatePaymentNumber (TANPA awalan tenant: nomor ini tidak dikirim ke sudopayment, hanya referensi tampilan): "QR" + branch_code + timestamp + 2 digit random. Dipanggil BELAKANGAN,
 // pas payment settlement (finalizeSettledPayment()) -- BUKAN pas order dibuat. Order yang gak
 // pernah kebayar (expired/cancel) gak akan pernah punya payment_number.
 func generatePaymentNumber(branchCode string) string {

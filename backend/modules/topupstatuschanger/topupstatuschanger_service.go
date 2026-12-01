@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"sudomobile/backend/config"
+	"sudomobile/backend/tenant"
 	"sudomobile/backend/modules/topup"
 )
 
@@ -44,9 +45,8 @@ func RunLoop() {
 				}
 			}()
 
-			if err := RunOnce(context.Background()); err != nil {
-				log.Println("topupstatuschanger: error:", err)
-			}
+			// per tenant aktif (public.tenant), dengan konteks bertenant; galat satu tenant tidak menghentikan tenant lain
+			tenant.ForEachActive(context.Background(), "topupstatuschanger", RunOnce)
 		}()
 
 		time.Sleep(interval)

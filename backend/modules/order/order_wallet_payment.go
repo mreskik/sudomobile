@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 
 	"github.com/shopspring/decimal"
 	"github.com/uptrace/bun"
@@ -150,7 +149,10 @@ func insertWalletPaidOrder(ctx context.Context, db *bun.DB, orderNumber, payment
 			return err
 		}
 
-		payload := fmt.Sprintf("%d:%s", body.BranchID, orderNumber)
+		payload, err := paidNotifyPayload(ctx, body.BranchID, orderNumber)
+		if err != nil {
+			return err
+		}
 		_, err = tx.NewRaw(`SELECT pg_notify('mb_order_paid', ?)`, payload).Exec(ctx)
 		return err
 	})
